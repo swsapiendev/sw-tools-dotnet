@@ -343,10 +343,10 @@ Cuando requieras aceptar o rechazar una o más cancelaciones puedes generar el x
 - Folios (UUID, Respuesta)
 - RFC emisor
 - Password del archivo key
-- URL del servicio que vas a consumir (`https://services.test.sw.com.mx` para pruebas o `https://services.sw.com.mx` para productivo)
+- Ambiente (opcional): `Ambiente.Productivo` (valor por defecto) o `Ambiente.Pruebas`
 
 > [!IMPORTANT]
-> Dentro del atributo `RfcPacEnviaSolicitud` debe contener el valor `ICA050422AA6` en ambiente productivo, para ambiente de pruebas `SPR190613I52`. La librería lo asigna automáticamente según la URL que indiques; si la URL no se indica o no es una de las anteriores, el método devuelve un error.
+> Dentro del atributo `RfcPacEnviaSolicitud` debe contener el valor `ICA050422AA6` en ambiente productivo, para ambiente de pruebas `SPR190613I52`. La librería lo asigna automáticamente según el parámetro `ambiente` de `SellarAceptacionRechazo`; si no lo indicas se utiliza `Ambiente.Productivo`. Para el ambiente de pruebas (`https://services.test.sw.com.mx`) indica `Ambiente.Pruebas`.
 
 ```cs
 using SW.Tools.Services.Sign;
@@ -369,7 +369,7 @@ namespace ExampleSDK
                     Folio = Guid.Parse("FD74D156-B9B0-44A5-9906-E08182E8363E"),
                     Respuesta = AceptacionRechazoRespuesta.Aceptacion
                 });
-                var result = Sign.SellarAceptacionRechazo(folios, _build.RfcEmisor, pfx, _build.CerPassword, _build.Url);
+                var result = Sign.SellarAceptacionRechazo(folios, _build.RfcEmisor, pfx, _build.CerPassword, Ambiente.Pruebas);
             }
             catch (Exception e)
             {
