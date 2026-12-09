@@ -276,7 +276,7 @@ namespace SW.ToolsUT
                 Folio = Guid.Parse("FD74D156-B9B0-44A5-9906-E08182E8363E"),
                 Respuesta = AceptacionRechazoRespuesta.Aceptacion
             });
-            var result = Sign.SellarAceptacionRechazo(folios, _build.RfcEmisor, pfx, _build.CerPassword);
+            var result = Sign.SellarAceptacionRechazo(folios, _build.RfcEmisor, pfx, _build.CerPassword, _build.Url);
             Assert.AreEqual(result.status, "success");
             Assert.IsNotNull(result.data);
             Assert.IsTrue(!String.IsNullOrEmpty(result.data.xml));
@@ -289,7 +289,7 @@ namespace SW.ToolsUT
         {
             var pfx = Sign.CrearPFX(_build.BytesCer, _build.BytesKey, _build.CerPassword);
             var folios = GetFolios();
-            var result = Sign.SellarAceptacionRechazo(folios, _build.RfcEmisor, pfx, _build.CerPassword);
+            var result = Sign.SellarAceptacionRechazo(folios, _build.RfcEmisor, pfx, _build.CerPassword, _build.Url);
             Assert.AreEqual(result.status, "success");
             Assert.IsNotNull(result.data);
             Assert.IsTrue(!String.IsNullOrEmpty(result.data.xml));
@@ -298,10 +298,58 @@ namespace SW.ToolsUT
             Assert.IsTrue(response.status == "success");
         }
         [TestMethod]
+        public void UT_Tools_SellarAceptacionRechazo_UrlPruebas_RfcPruebas()
+        {
+            var result = SellarConUrl("https://services.test.sw.com.mx");
+            Assert.AreEqual("success", result.status);
+            StringAssert.Contains(result.data.xml, "RfcPacEnviaSolicitud=\"SPR190613I52\"");
+        }
+        [TestMethod]
+        public void UT_Tools_SellarAceptacionRechazo_UrlProductivo_RfcProductivo()
+        {
+            var result = SellarConUrl("https://services.sw.com.mx");
+            Assert.AreEqual("success", result.status);
+            StringAssert.Contains(result.data.xml, "RfcPacEnviaSolicitud=\"ICA050422AA6\"");
+        }
+        [TestMethod]
+        public void UT_Tools_SellarAceptacionRechazo_UrlVariantes_RfcCorrecto()
+        {
+            StringAssert.Contains(SellarConUrl("http://services.test.sw.com.mx").data.xml, "SPR190613I52");
+            StringAssert.Contains(SellarConUrl("HTTPS://Services.Test.SW.com.mx/").data.xml, "SPR190613I52");
+            StringAssert.Contains(SellarConUrl("https://services.sw.com.mx/cfdi33/").data.xml, "ICA050422AA6");
+            StringAssert.Contains(SellarConUrl(" services.sw.com.mx ").data.xml, "ICA050422AA6");
+        }
+        [TestMethod]
+        public void UT_Tools_SellarAceptacionRechazo_UrlNula_Error()
+        {
+            var result = SellarConUrl(null);
+            Assert.AreEqual("error", result.status);
+            Assert.IsNotNull(result.message);
+            Assert.IsNotNull(result.messageDetail);
+        }
+        [TestMethod]
+        public void UT_Tools_SellarAceptacionRechazo_UrlVacia_Error()
+        {
+            Assert.AreEqual("error", SellarConUrl("").status);
+            Assert.AreEqual("error", SellarConUrl("   ").status);
+        }
+        [TestMethod]
+        public void UT_Tools_SellarAceptacionRechazo_UrlNoReconocida_Error()
+        {
+            Assert.AreEqual("error", SellarConUrl("https://api.test.sw.com.mx").status);
+            Assert.AreEqual("error", SellarConUrl("https://example.com").status);
+            Assert.AreEqual("error", SellarConUrl("ftp://services.sw.com.mx").status);
+        }
+        private SignResponse SellarConUrl(string url)
+        {
+            var pfx = Sign.CrearPFX(_build.BytesCer, _build.BytesKey, _build.CerPassword);
+            return Sign.SellarAceptacionRechazo(GetFolios(), _build.RfcEmisor, pfx, _build.CerPassword, url);
+        }
+        [TestMethod]
         public void UT_Tools_SellarAceptacionRechazo_EmptyFolios_Error()
         {
             var pfx = Sign.CrearPFX(_build.BytesCer, _build.BytesKey, _build.CerPassword);
-            var result = Sign.SellarAceptacionRechazo(null, _build.RfcEmisor, pfx, _build.CerPassword);
+            var result = Sign.SellarAceptacionRechazo(null, _build.RfcEmisor, pfx, _build.CerPassword, _build.Url);
             Assert.AreEqual(result.status, "error");
             Assert.IsNotNull(result.message);
             Assert.IsNotNull(result.messageDetail);
@@ -316,7 +364,7 @@ namespace SW.ToolsUT
                 Folio = Guid.Empty,
                 Respuesta = AceptacionRechazoRespuesta.Rechazo
             });
-            var result = Sign.SellarAceptacionRechazo(folios, _build.RfcEmisor, pfx, _build.CerPassword);
+            var result = Sign.SellarAceptacionRechazo(folios, _build.RfcEmisor, pfx, _build.CerPassword, _build.Url);
             Assert.AreEqual(result.status, "error");
             Assert.IsNotNull(result.message);
             Assert.IsNotNull(result.messageDetail);
@@ -330,7 +378,7 @@ namespace SW.ToolsUT
             {
                 folios.AddRange(GetFolios());
             }
-            var result = Sign.SellarAceptacionRechazo(folios, _build.RfcEmisor, pfx, _build.CerPassword);
+            var result = Sign.SellarAceptacionRechazo(folios, _build.RfcEmisor, pfx, _build.CerPassword, _build.Url);
             Assert.AreEqual(result.status, "error");
             Assert.IsNotNull(result.message);
             Assert.IsNotNull(result.messageDetail);
@@ -344,7 +392,7 @@ namespace SW.ToolsUT
             {
                 Folio = Guid.NewGuid()
             });
-            var result = Sign.SellarAceptacionRechazo(folios, null, pfx, _build.CerPassword);
+            var result = Sign.SellarAceptacionRechazo(folios, null, pfx, _build.CerPassword, _build.Url);
             Assert.AreEqual(result.status, "error");
             Assert.IsNotNull(result.message);
             Assert.IsNotNull(result.messageDetail);
