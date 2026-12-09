@@ -200,10 +200,11 @@ namespace SW.Tools.Services.Sign
         /// <param name="rfcReceptor">RFC del receptor.</param>
         /// <param name="pfx">Certificado PFX.</param>
         /// <param name="password">Contraseña del certificado PFX.</param>
+        /// <param name="ambiente">Ambiente al que se enviará el xml. Determina el RFC del atributo RfcPacEnviaSolicitud: <see cref="Ambiente.Productivo"/> (ICA050422AA6, valor por defecto) o <see cref="Ambiente.Pruebas"/> (SPR190613I52).</param>
         /// <returns>Un objeto <see cref="SignResponse"/></returns>
-        public static SignResponse SellarAceptacionRechazo(List<AceptacionRechazo> folios, string rfcReceptor, byte[] pfx, string password)
+        public static SignResponse SellarAceptacionRechazo(List<AceptacionRechazo> folios, string rfcReceptor, byte[] pfx, string password, Ambiente ambiente = Ambiente.Productivo)
         {
-            return SignAceptacionRechazo(folios, rfcReceptor, pfx, password);
+            return SignAceptacionRechazo(folios, rfcReceptor, pfx, password, ambiente);
         }
         /// <summary>
         /// Firmar un XML previamente creado, se puede firmar los documentos: 
