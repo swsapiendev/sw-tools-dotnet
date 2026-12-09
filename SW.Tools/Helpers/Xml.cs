@@ -99,14 +99,14 @@ namespace SW.Tools.Helpers
                                                 )));
             return xmlSolicitud.ToString();
         }
-        public static string CreateAcceptRejectXML(List<AceptacionRechazo> folios, string rfcReceptor)
+        public static string CreateAcceptRejectXML(List<AceptacionRechazo> folios, string rfcReceptor, string rfcPacEnviaSolicitud)
         {
             XNamespace xmlNamespace = "http://cancelacfd.sat.gob.mx";
             var xmlSolicitud = new XElement(xmlNamespace + "SolicitudAceptacionRechazo",
                                             new XAttribute(XNamespace.Xmlns + "xsi", "http://www.w3.org/2001/XMLSchema-instance"),
                                             new XAttribute(XNamespace.Xmlns + "xsd", "http://www.w3.org/2001/XMLSchema"),
                                             new XAttribute("Fecha", DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss")),
-                                            new XAttribute("RfcPacEnviaSolicitud", "LSO1306189R5"),
+                                            new XAttribute("RfcPacEnviaSolicitud", rfcPacEnviaSolicitud),
                                             new XAttribute("RfcReceptor", rfcReceptor),
                                             from uuid in folios
                                             select new XElement(xmlNamespace + "Folios",

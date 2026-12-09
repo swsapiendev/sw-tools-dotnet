@@ -130,12 +130,13 @@ namespace SW.Tools.Services.Sign
                 throw new Exception("Los folios no tienen un formato valido.", e);
             }
         }
-        internal static SignResponse SignAceptacionRechazo(List<AceptacionRechazo> aceptacionRechazo, string rfcReceptor, byte[] pfx, string password)
+        internal static SignResponse SignAceptacionRechazo(List<AceptacionRechazo> aceptacionRechazo, string rfcReceptor, byte[] pfx, string password, Ambiente ambiente)
         {
             try
             {
                 Validation.ValidarAceptacionRechazo(aceptacionRechazo, rfcReceptor, pfx, password);
-                string xml = Xml.CreateAcceptRejectXML(aceptacionRechazo, rfcReceptor);
+                string rfcPacEnviaSolicitud = PacEnviaSolicitud.ObtenerRfc(ambiente);
+                string xml = Xml.CreateAcceptRejectXML(aceptacionRechazo, rfcReceptor, rfcPacEnviaSolicitud);
                 xml = SignUtils.SignXml(xml, pfx, password);
                 return new SignResponse()
                 {
